@@ -1,12 +1,8 @@
-"""Thermal diffusivity from a sinusoidally driven rod (Ångström's method).
+"""Thermal diffusivity of a driven rod using Angstrom's method.
 
-Each thermistor's steady-periodic response is reduced to a complex amplitude Â(x) at the drive
-frequency ω, with T(x, t) ≈ mean + Re[Â(x) e^{iωt}]. Two estimates are made from Â(x):
-
-* ``alpha_semi_infinite``: classic Ångström. Assumes an infinitely long rod,
-  Â ∝ e^{-(k_a + i k_p) x}, giving α = ω / (2 k_a k_p) regardless of lateral heat loss.
-* ``alpha`` and ``h``: finite rod of length L with insulated far end and lateral loss
-  ∂T/∂t = α ∂²T/∂x² - h (T - T_amb), so Â(x) = B cosh(q (L - x)), q² = (h + iω) / α.
+alpha_semi_infinite assumes an infinitely long rod. alpha and h come from a finite rod with an
+insulated far end and heat loss from the sides, where the amplitude is B cosh(q (L - x)) with
+q^2 = (h + i omega) / alpha.
 """
 
 from __future__ import annotations
@@ -23,24 +19,24 @@ from heatpde.geometry import ROD_LENGTH, THERMISTOR_X
 
 @dataclass
 class AngstromResult:
-    period: float  # s, estimated from the drive voltage
-    window: tuple[float, float]  # s, time span used
-    amplitude: np.ndarray  # °C, per thermistor
-    phase: np.ndarray  # rad, per thermistor, unwrapped (decreasing = lagging)
+    period: float  # s
+    window: tuple[float, float]  # s
+    amplitude: np.ndarray  # degrees C
+    phase: np.ndarray  # rad, unwrapped
     snr: np.ndarray  # amplitude / standard error
-    used: np.ndarray  # bool, thermistors used in the fits
-    alpha_semi_infinite: float  # m²/s
-    alpha: float  # m²/s
+    used: np.ndarray  # thermistors used in the fits
+    alpha_semi_infinite: float  # m^2/s
+    alpha: float  # m^2/s
     h: float  # 1/s
-    fit_rms: float  # rms of complex-log residuals of the finite-rod fit
+    fit_rms: float
 
 
 def harmonic_fit(
     t: np.ndarray, temps: np.ndarray, period: float, n_harmonics: int = 2, poly_degree: int = 2
 ):
-    """Fit T = poly(t) + Σ_k [a_k cos kωt + b_k sin kωt] per column of ``temps``.
+    """Fit a polynomial plus drive harmonics to each column of temps.
 
-    Returns the complex fundamental amplitudes Â = a_1 - i b_1 and their standard errors.
+    Returns the complex amplitudes at the drive frequency and their standard errors.
     """
     omega = 2 * np.pi / period
     s = (t - t.mean()) / np.ptp(t)
@@ -73,17 +69,17 @@ def alpha_semi_infinite(x: np.ndarray, amp: np.ndarray, omega: float) -> float:
 def fit_finite_rod(
     x: np.ndarray, amp: np.ndarray, omega: float, length: float, alpha0: float, h0: float = 1e-3
 ):
-    """Fit α, h of Â(x) = B cosh(q (L - x)). Residuals are in log space (log-amplitude, phase)."""
+    """Fit alpha and h using log amplitude and phase."""
     la = _log_amp(amp)
 
     def residual(p):
         alpha, h = np.exp(p)
         q = np.sqrt((h + 1j * omega) / alpha)
         r = la - _log_amp(np.cosh(q * (length - x)))
-        r -= r.mean()  # optimal log B
+        r -= r.mean()  # removes log B
         return np.concatenate([r.real, r.imag])
 
-    if not (np.isfinite(alpha0) and alpha0 > 0):  # e.g. estimate from a non-decaying field
+    if not (np.isfinite(alpha0) and alpha0 > 0):  # bad initial guess
         alpha0 = 3e-5
     bounds = (np.log([1e-7, 1e-7]), np.log([1e-3, 1.0]))
     p0 = np.clip(np.log([alpha0, h0]), bounds[0] + 1e-6, bounds[1] - 1e-6)
@@ -99,10 +95,8 @@ def analyse_run(
     skip_frac: float = 0.3,
     min_snr: float = 50.0,
 ) -> AngstromResult:
-    """Ångström analysis of one run.
-
-    Drops the first ``skip_frac`` of the usable drive (transient), fits whole cycles of the rest,
-    and uses thermistors from the heat-pump end outwards until one falls below ``min_snr``.
+    """Skips the first skip_frac of the drive cycles, then fits the thermistors from the heat pump
+    end up to the first one below min_snr.
     """
     t = run.t
     tc, period = drive_cycles(t, run.data["voltage"].to_numpy(), run.info.period)

@@ -1,5 +1,5 @@
 * text=auto
 
-# Raw recordings have mixed CRLF/LF endings; store them byte-for-byte.
+# Raw recordings have mixed line endings, so leave them alone
 *.csv -text
 *.mp4 binary

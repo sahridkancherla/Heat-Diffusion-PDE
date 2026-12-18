@@ -1,8 +1,4 @@
-"""Assign each run's material from its measured diffusivity rather than its filename.
-
-Filename labels are unreliable (the "Al 4.1" runs are the steel cylinder, and many runs are
-unlabelled), but the Ångström α of each cylinder is reproducible to <0.5% across runs.
-"""
+"""Assign materials from measured diffusivity, since filename labels can be wrong or missing."""
 
 from __future__ import annotations
 
@@ -16,9 +12,9 @@ import pandas as pd
 from heatpde.data.io import DATA_DIR, RunInfo, load_run
 from heatpde.physics.angstrom import analyse_run
 
-# Mean finite-rod α of each cylinder's runs [m²/s].
+# m^2/s
 REFERENCE_ALPHA = {"steel": 1.07e-5, "brass": 3.24e-5, "aluminium": 7.36e-5}
-TOLERANCE = 0.25  # max |ln(α / reference)| to accept a match
+TOLERANCE = 0.25  # max log ratio to the reference
 CACHE = DATA_DIR.parent / "outputs" / "cache" / "run_alpha.csv"
 
 
@@ -39,7 +35,7 @@ def _measure(info: RunInfo) -> float:
 
 
 def measure_alphas(infos: Iterable[RunInfo], cache: Path | None = CACHE) -> list[float]:
-    """Ångström α per run, cached by (path, file size)."""
+    """Alpha for each run, cached by path and file size."""
     infos = list(infos)
     keys = [(i.path.resolve().as_posix(), i.path.stat().st_size) for i in infos]
 
@@ -59,7 +55,7 @@ def measure_alphas(infos: Iterable[RunInfo], cache: Path | None = CACHE) -> list
 
 
 def assign_materials(infos: Iterable[RunInfo], cache: Path | None = CACHE) -> list[RunInfo]:
-    """Set ``alpha`` and ``material`` (from α; falls back to the filename label if unmatched)."""
+    """Falls back to the filename label if no material matches."""
     infos = list(infos)
     return [
         replace(i, alpha=float(a), material=classify(a) or i.label)

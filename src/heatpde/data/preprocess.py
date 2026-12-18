@@ -1,5 +1,3 @@
-"""Trim runs to whole drive cycles and resample onto a uniform time grid."""
-
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -13,11 +11,11 @@ from heatpde.data.io import Run, RunInfo, load_run
 @dataclass
 class ProcessedRun:
     info: RunInfo
-    period: float  # s, fitted from the drive voltage
-    t: np.ndarray  # (M,) s, uniform; t = 0 at a rising zero crossing of the drive
-    T: np.ndarray  # (M, 8) °C
-    voltage: np.ndarray  # (M,)
-    current: np.ndarray  # (M,)
+    period: float  # s, from the drive voltage
+    t: np.ndarray  # s, starts at a rising zero crossing of the drive
+    T: np.ndarray  # degrees C, shape (M, 8)
+    voltage: np.ndarray
+    current: np.ndarray
 
     @property
     def dt(self) -> float:
@@ -25,10 +23,7 @@ class ProcessedRun:
 
 
 def drive_cycles(t: np.ndarray, v: np.ndarray, nominal_period: float, tol: float = 0.02):
-    """Rising zero crossings of the drive over the last stretch matching the nominal period.
-
-    Returns (crossing times, fitted period).
-    """
+    """Rising zero crossings of the drive voltage, and the fitted period."""
     i = np.flatnonzero((v[:-1] < 0) & (v[1:] >= 0))
     tc = t[i] - v[i] * (t[i + 1] - t[i]) / (v[i + 1] - v[i])
 
@@ -50,10 +45,7 @@ def drive_cycles(t: np.ndarray, v: np.ndarray, nominal_period: float, tol: float
 def preprocess_run(
     run: Run, dt: float = 0.1, points_per_period: int | None = None, skip_cycles: int = 0
 ) -> ProcessedRun:
-    """Resample ``run`` between its first and last usable drive crossings.
-
-    ``points_per_period`` overrides ``dt`` so every run has the same resolution in t / period.
-    """
+    """Trim to whole drive cycles and resample. points_per_period overrides dt."""
     voltage = run.data["voltage"].to_numpy()
     crossings, period = drive_cycles(run.t, voltage, run.info.period)
     crossings = crossings[skip_cycles:]
@@ -81,5 +73,4 @@ def preprocess_run(
 
 
 def load_processed(infos: Iterable[RunInfo], **kwargs) -> list[ProcessedRun]:
-    """Keeps the given RunInfo (e.g. material/alpha from assign_materials)."""
     return [replace(preprocess_run(load_run(i.path), **kwargs), info=i) for i in infos]

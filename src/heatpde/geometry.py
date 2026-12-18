@@ -1,4 +1,4 @@
-"""Cylinder geometry. x = 0 is the heat-pump end of the cylinder."""
+"""x = 0 is the heat pump end."""
 
 import numpy as np
 

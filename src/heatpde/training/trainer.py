@@ -16,7 +16,7 @@ class TrainConfig:
     weight_decay: float = 1e-4
     grad_clip: float | None = 1.0
     patience: int | None = None
-    min_delta: float = 0.0  # absolute, in loss units
+    min_delta: float = 0.0
     out_dir: Path = Path("outputs/run")
     device: str | None = None
 
@@ -74,7 +74,7 @@ def evaluate(model, loader, loss_fn, device):
 
 
 def save_checkpoint(path, model, optimiser, scheduler, epoch, val_loss, extra: dict):
-    """``extra`` must hold only plain types (dict/list/str/number/None) for weights_only loading."""
+    """extra can only hold plain types, because of weights_only loading."""
     torch.save(
         {
             "model": model.state_dict(),
@@ -89,7 +89,6 @@ def save_checkpoint(path, model, optimiser, scheduler, epoch, val_loss, extra: d
 
 
 def load_checkpoint(path, model, optimiser=None, scheduler=None, device="cpu") -> dict:
-    """Load weights (optionally optimiser/scheduler state) in place; returns the checkpoint."""
     ckpt = torch.load(path, map_location=device, weights_only=True)
     model.load_state_dict(ckpt["model"])
     if optimiser is not None:

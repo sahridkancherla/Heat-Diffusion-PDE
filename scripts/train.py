@@ -1,8 +1,4 @@
-"""Train a model from a YAML config.
-
-Usage:
-    uv run python scripts/train.py configs/fno_brass.yaml [--epochs N] [--out-dir DIR] [--device D]
-"""
+"""Train a model from a YAML config."""
 
 import argparse
 from functools import partial
@@ -20,7 +16,7 @@ from heatpde.utils import seed_everything
 
 
 class Persistence(torch.nn.Module):
-    """Predicts the window's initial profile at every time step (input channel 1)."""
+    """Predicts the initial profile at every time step."""
 
     def forward(self, x):
         return x[:, 1:2]

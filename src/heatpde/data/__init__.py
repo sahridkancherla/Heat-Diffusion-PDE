@@ -1,5 +1,3 @@
-"""Loading raw thermistor recordings and building training datasets."""
-
 from heatpde.data.datasets import WindowDataset
 from heatpde.data.io import DATA_DIR, Run, RunInfo, list_runs, load_run, parse_run_info
 from heatpde.data.normalise import Normaliser, RunNormalisers, Scales

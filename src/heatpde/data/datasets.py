@@ -1,5 +1,3 @@
-"""Sliding-window datasets on the (thermistor z, time) grid for FNO2d."""
-
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -19,16 +17,11 @@ Forcing = Literal["thermistor_0", "voltage", "current"]
 
 
 class WindowDataset(Dataset):
-    """Windows of ``window`` samples from each run.
+    """Sliding windows over each run.
 
-    x: (C, 8, window) channels = [forcing, (initial profile), (α̂), z, t], broadcast over the grid.
-    y: (1, 8, window) normalised temperatures.
-    t is time since the window start divided by ``scales.time`` (or the run's period if None).
-    α̂ = scales.alpha(run.info.alpha) needs runs whose RunInfo went through assign_materials.
-    window_norm: forcing, initial profile and target become (T - b) / a per window, with
-    b = mean initial profile and a = std of the forcing (both inputs, so invertible at inference).
-    Valid because the heat equation is linear and shift-invariant; equalises loss weight across
-    drive periods whose amplitudes differ ~15x.
+    x is (C, 8, window) with channels forcing, initial profile (optional), alpha (optional), z, t.
+    y is (1, 8, window). window_norm shifts and scales each window by its initial mean and
+    forcing std.
     """
 
     def __init__(
@@ -89,10 +82,10 @@ class WindowDataset(Dataset):
     def in_channels(self) -> int:
         return self.n_channels(self.initial_condition, self.alpha_channel)
 
-    MIN_SCALE = 1e-2  # normalised units, guards windows with almost no forcing
+    MIN_SCALE = 1e-2  # avoids dividing by a tiny forcing std
 
     def window_affine(self, i: int) -> tuple[float, float]:
-        """(a, b) such that window-normalised = (globally normalised - b) / a."""
+        """Scale a and offset b for window_norm."""
         if not self.window_norm:
             return 1.0, 0.0
         k, s = self.index[i]

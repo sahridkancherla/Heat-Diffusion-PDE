@@ -1,4 +1,4 @@
-# --- Python ---
+# Python
 __pycache__/
 *.py[cod]
 *.so
@@ -7,23 +7,23 @@ __pycache__/
 build/
 dist/
 
-# --- Environments ---
+# Environments
 .venv/
 venv/
 env/
 .env
 
-# --- Tooling caches ---
+# Tooling caches
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
 htmlcov/
 
-# --- Jupyter ---
+# Jupyter
 .ipynb_checkpoints/
 
-# --- Experiment outputs (checkpoints, logs, figures) ---
+# Outputs
 outputs/
 runs/
 checkpoints/
@@ -35,18 +35,18 @@ mlruns/
 *.ckpt
 *.safetensors
 
-# --- Data (leading slash: root only; git on Windows is case-insensitive, so "Data/" also matched src/heatpde/data/) ---
+# Data (leading slash so it does not match src/heatpde/data)
 /Data/
 *.npz
 *.h5
 *.hdf5
 
-# --- Editors / OS ---
+# Editors / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# --- Claude Code (personal settings only) ---
+# Claude Code
 .claude/settings.local.json

@@ -1,8 +1,4 @@
-"""Estimate thermal diffusivity for every run with Ångström's method.
-
-Usage:
-    uv run python scripts/fit_angstrom.py [--min-snr 50] [--skip-frac 0.3] [--csv out.csv]
-"""
+"""Estimate thermal diffusivity for every run with Angstrom's method."""
 
 import argparse
 

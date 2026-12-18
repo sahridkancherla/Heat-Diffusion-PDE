@@ -5,7 +5,7 @@ data:
   materials: null
   split:
     type: filter
-    test: {material: [brass]}  # unseen cylinder; its α lies between steel and aluminium
+    test: {material: [brass]}
     val: {period: [30]}
   preprocess:
     points_per_period: 64

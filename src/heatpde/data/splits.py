@@ -1,4 +1,4 @@
-"""Train/val/test splits by whole run (splitting windows of one run leaks between sets)."""
+"""Splits are by whole run to avoid leakage between sets."""
 
 from __future__ import annotations
 
@@ -19,10 +19,7 @@ class Split(NamedTuple):
 
 
 def matches(criteria: Mapping[str, Collection]) -> Predicate:
-    """``matches({"material": ["brass"], "period": [30]})``: every listed field in its values.
-
-    Empty criteria match nothing.
-    """
+    """Match runs on every listed field. Empty criteria match nothing."""
     return lambda i: bool(criteria) and all(getattr(i, k) in v for k, v in criteria.items())
 
 

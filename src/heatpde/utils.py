@@ -1,5 +1,3 @@
-"""Small shared helpers."""
-
 from __future__ import annotations
 
 import random
@@ -9,7 +7,6 @@ import torch
 
 
 def get_device(prefer: str | None = None) -> torch.device:
-    """Return ``prefer`` if given, else the best available device (cuda > mps > cpu)."""
     if prefer is not None:
         return torch.device(prefer)
     if torch.cuda.is_available():
@@ -20,7 +17,6 @@ def get_device(prefer: str | None = None) -> torch.device:
 
 
 def seed_everything(seed: int) -> None:
-    """Seed Python, NumPy and PyTorch (all devices) RNGs."""
     random.seed(seed)
-    np.random.seed(seed)  # noqa: NPY002 - seeds the legacy global RNG that third-party code may use
+    np.random.seed(seed)  # noqa: NPY002
     torch.manual_seed(seed)

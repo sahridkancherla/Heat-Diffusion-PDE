@@ -1,8 +1,4 @@
-"""Value normalisation and nondimensional scales.
-
-Temperature uses a single scalar mean/std (not per thermistor), so the heat equation keeps its form
-in normalised units.
-"""
+"""One mean and std for all thermistors, so the heat equation keeps its form."""
 
 from __future__ import annotations
 
@@ -57,9 +53,7 @@ class RunNormalisers:
 
 @dataclass(frozen=True)
 class Scales:
-    """x̂ = x / length, t̂ = t / time. Dimensionless α̂ = α · time / length², ĥ = h · time."""
-
-    time: float | None  # s; None = each run's own drive period (WindowDataset.run_scales)
+    time: float | None  # s, None means each run uses its own drive period
     length: float = ROD_LENGTH  # m
 
     def x(self, x):

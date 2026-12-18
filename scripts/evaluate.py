@@ -1,11 +1,4 @@
-"""Evaluate a checkpoint on the runs of one split.
-
-The checkpoint's ``extra`` must contain ``config`` (the YAML dict) and ``norm``
-(RunNormalisers.to_dict()).
-
-Usage:
-    uv run python scripts/evaluate.py outputs/fno_brass/best.pt [--split test] [--plots]
-"""
+"""Evaluate a checkpoint on the runs of one split."""
 
 import argparse
 from pathlib import Path
@@ -53,7 +46,7 @@ def plot_run(path, run, pred, n_cycles):
     for k, ax in enumerate(axes):
         ax.plot(run.t[m], run.T[m, k], color=INK, lw=1.5, label="measured")
         ax.plot(run.t[m], pred[m, k], color=PRED, lw=1.5, ls="--", label="predicted")
-        ax.set_ylabel(f"T{k} (°C)")
+        ax.set_ylabel(f"T{k} (deg C)")
     axes[0].legend(loc="upper right", ncols=2, frameon=False)
     axes[0].set_title(run.info.path.name, loc="left")
     axes[-1].set_xlabel("time (s)")
@@ -65,7 +58,7 @@ def plot_run(path, run, pred, n_cycles):
 def plot_window_error(path, rmse, subtitle):
     fig, ax = plt.subplots(figsize=(7, 3))
     ax.plot(np.arange(len(rmse)), rmse, color=PRED, lw=1.5)
-    ax.set(xlabel="sample in window", ylabel="RMSE (°C)", ylim=(0, None))
+    ax.set(xlabel="sample in window", ylabel="RMSE (deg C)", ylim=(0, None))
     ax.set_title(f"Error vs position in window ({subtitle})", loc="left")
     fig.tight_layout()
     fig.savefig(path, dpi=120)
@@ -109,7 +102,7 @@ def main() -> None:
         rmse = rmse_per_sensor(pred, run.T)
         freq = drive_frequency_errors(run.t, pred, run.T, run.period, skip_sensors=skip)
         s = slice(skip, None)
-        ok = freq["used"] & (np.arange(8) >= skip)  # sensors where the drive signal is measurable
+        ok = freq["used"] & (np.arange(8) >= skip)  # sensors with enough signal
         rows.append(
             {
                 "file": run.info.path.name,

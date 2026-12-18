@@ -1,16 +1,9 @@
-"""Baselines with the same interface as FNO2d: (B, in_c, 8, W) -> (B, out_c, 8, W)."""
-
 import torch.nn as nn
 import torch.nn.functional as F
 
 
 class CNN2d(nn.Module):
-    """Residual stack of dilated convolutions over (z, t).
-
-    Kernel (3, kernel_t) with time dilations ``dilations``; the time receptive field is
-    1 + (kernel_t - 1) * sum(dilations) samples (253 for the defaults). ``causal`` pads time on the
-    left only, so outputs depend on past inputs only.
-    """
+    """Dilated CNN over (z, t). If causal, outputs only depend on past inputs."""
 
     def __init__(
         self,

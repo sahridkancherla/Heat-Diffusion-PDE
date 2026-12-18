@@ -1,8 +1,4 @@
-"""Print an inventory of the recordings under Data/.
-
-Usage:
-    uv run python scripts/summarize_data.py [--root PATH]
-"""
+"""Print a summary of the recordings in Data."""
 
 import argparse
 

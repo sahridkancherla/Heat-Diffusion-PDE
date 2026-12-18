@@ -1,5 +1,3 @@
-"""Run a trained model over a whole recording."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -22,10 +20,9 @@ def predict_run(
     batch_size: int = 64,
     **dataset_kwargs,
 ):
-    """Predict every window of ``run`` and average overlaps back onto the full run.
+    """Predict each window from its measured initial profile and average the overlaps.
 
-    Each window starts from the measured initial profile (no autoregressive rollout).
-    Returns (stitched (M, 8), window predictions (N, 8, W), window targets (N, 8, W)), all in °C.
+    Returns the full run prediction, window predictions and window targets in degrees C.
     """
     ds = WindowDataset(
         [run], norm, scales, window=window, stride=stride or window, **dataset_kwargs

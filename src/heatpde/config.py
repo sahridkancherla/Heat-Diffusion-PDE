@@ -1,5 +1,3 @@
-"""YAML experiment configs and the builders shared by scripts/train.py and scripts/evaluate.py."""
-
 from __future__ import annotations
 
 from dataclasses import fields
@@ -36,7 +34,6 @@ def load_config(path: str | Path) -> dict:
 
 
 def select_runs(cfg: dict) -> list[RunInfo]:
-    """Drive runs with material assigned from measured α, filtered by data.materials."""
     materials = cfg["data"].get("materials")
     infos = assign_materials(list_runs())
     return infos if materials is None else [i for i in infos if i.material in materials]
@@ -59,7 +56,7 @@ def build_split(cfg: dict) -> Split:
 
 
 def build_scales(cfg: dict) -> Scales:
-    """data.time_scale: seconds, or "period" to scale each run by its own drive period."""
+    """time_scale is in seconds, or "period" to use each run's drive period."""
     t = cfg["data"]["time_scale"]
     return Scales(time=None if t == "period" else float(t))
 

@@ -1,12 +1,12 @@
-# fno_all_nondim with per-window rescaling, so short drive periods weigh as much as long ones.
+# fno_all_nondim with each window rescaled
 name: fno_all_wnorm
 seed: 0
 
 data:
-  materials: null             # steel, brass and aluminium (assigned from measured α)
+  materials: null
   split:
     type: filter
-    test: {period: [6, 55, 60]}   # shortest and longest periods of every material
+    test: {period: [6, 55, 60]}
     val: {period: [30]}
   preprocess:
     points_per_period: 64
@@ -16,17 +16,17 @@ data:
     stride: 64
     forcing: thermistor_0
     initial_condition: true
-    alpha_channel: true       # tells the model which cylinder it is looking at
-    window_norm: true         # (T - initial mean) / forcing std, per window
-  time_scale: period         # t and α̂ = α·P/L² per run: materials share one dimensionless range
+    alpha_channel: true
+    window_norm: true  # (T - initial mean) / forcing std
+  time_scale: period  # scale time by the drive period of each run
   batch_size: 16
 
 model:
   name: fno2d
   kwargs:
     k_z: 4
-    k_t: 12                   # window = 4 cycles: drive is mode 4, 2nd harmonic mode 8
-    width: 16                 # ~100k params (was 1.06M)
+    k_t: 12  # drive is mode 4, 2nd harmonic is mode 8
+    width: 16
     num_layers: 4
     pad_t_frac: 0.25
     pad_z: 4
